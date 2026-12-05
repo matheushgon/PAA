@@ -1,106 +1,127 @@
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <chrono>
+#include <iostream>
+#include <queue>
+#include <vector>
 
 using namespace std;
 
-struct Item
-{
-    int weight;
-    int value;
+struct Caixa {
+    int peso;
+    int valor;
+    int indice; // posicao original, para montar o vetor x na ordem da entrada
 };
 
-struct Node
-{
-    int level, profit, bound, weight;
+struct No {
+    int nivel;              // ultima caixa ja decidida (indice no vetor ordenado)
+    int lucro;              // valor acumulado
+    int peso;               // peso acumulado
+    int limite;             // limite superior do valor alcancavel a partir deste no
+    vector<bool> escolhidas; // decisoes tomadas ate aqui (ordem ordenada)
 };
 
-bool is_bigger(Item a, Item b)
-{
-    double r1 = (double)a.value / a.weight;
-    double r2 = (double)b.value / b.weight;
-    return r1 > r2;
-}
+struct PorLimite {
+    bool operator()(const No& a, const No& b) const { return a.limite < b.limite; }
+};
 
-int bound(Node node, int n, int max_weight, Item items_array[])
-{
-    if (node.weight >= max_weight)
-        return 0;
-
-    int profit_bound = node.profit;
-
-    int j = node.level + 1;
-    int total_weight = node.weight;
-
-    while ((j < n) && (total_weight + items_array[j].weight <= max_weight))
-    {
-        total_weight += items_array[j].weight;
-        profit_bound += items_array[j].value;
+// Limite superior: completa gulosamente e preenche o resto com fracao da proxima caixa.
+// A divisao inteira arredonda para baixo, o que continua valido porque o otimo e inteiro.
+int calcular_limite(const No& no, const vector<Caixa>& caixas, int capacidade) {
+    if (no.peso > capacidade) return 0;
+    int limite = no.lucro;
+    int peso_total = no.peso;
+    int j = no.nivel + 1;
+    int n = caixas.size();
+    while (j < n && peso_total + caixas[j].peso <= capacidade) {
+        peso_total += caixas[j].peso;
+        limite += caixas[j].valor;
         j++;
     }
-
     if (j < n)
-        profit_bound += (max_weight - total_weight) * items_array[j].value / items_array[j].weight;
-
-    return profit_bound;
+        limite += (capacidade - peso_total) * caixas[j].valor / caixas[j].peso;
+    return limite;
 }
 
-int knapsack(int max_weight, Item items_array[], int n)
-{
-    sort(items_array, items_array + n, is_bigger);
-
-    queue<Node> nodes_list;
-    Node u, v;
-
-    u.level = -1;
-    u.profit = u.weight = 0;
-    nodes_list.push(u);
-
-    int maxProfit = 0;
-    while (!nodes_list.empty())
-    {
-        u = nodes_list.front();
-        nodes_list.pop();
-
-        if (u.level == -1)
-            v.level = 0;
-
-        if (u.level == n - 1)
-            continue;
-
-        v.level = u.level + 1;
-
-        v.weight = u.weight + items_array[v.level].weight;
-        v.profit = u.profit + items_array[v.level].value;
-
-        if (v.weight <= max_weight && v.profit > maxProfit)
-            maxProfit = v.profit;
-
-        v.bound = bound(v, n, max_weight, items_array);
-
-        if (v.bound > maxProfit)
-            nodes_list.push(v);
-
-        v.weight = u.weight;
-        v.profit = u.profit;
-        v.bound = bound(v, n, max_weight, items_array);
-        if (v.bound > maxProfit)
-            nodes_list.push(v);
+int main() {
+    int n, capacidade;
+    if (!(cin >> n >> capacidade)) {
+        cerr << "Entrada invalida\n";
+        return 1;
+    }
+    vector<Caixa> caixas(n);
+    for (int i = 0; i < n; i++) {
+        cin >> caixas[i].peso >> caixas[i].valor;
+        caixas[i].indice = i;
     }
 
-    return maxProfit;
-}
+    auto inicio = chrono::steady_clock::now();
 
-int main()
-{
-    int max_weight = 10;
-    Item items_array[] = {
-        {3, 40},
-        {5, 50},
-        {7, 90},
-        {4, 95},
-        {1, 30}};
-    int n = sizeof(items_array) / sizeof(items_array[0]);
+    // Ordena por razao valor/peso decrescente (multiplicacao cruzada evita divisao).
+    sort(caixas.begin(), caixas.end(), [](const Caixa& a, const Caixa& b) {
+        return a.valor * b.peso > b.valor * a.peso;
+    });
 
-    printf("Branch & Bound: %d \n", knapsack(max_weight, items_array, n));
+    int melhor_lucro = 0;
+    vector<bool> melhores_escolhidas(n, false);
+    int nos_explorados = 0;
 
+    priority_queue<No, vector<No>, PorLimite> fila;
+    No raiz{-1, 0, 0, 0, vector<bool>(n, false)};
+    raiz.limite = calcular_limite(raiz, caixas, capacidade);
+    fila.push(raiz);
+
+    while (!fila.empty()) {
+        No atual = fila.top();
+        fila.pop();
+        nos_explorados++;
+
+        // Poda: o melhor pode ter melhorado depois que este no entrou na fila.
+        if (atual.limite <= melhor_lucro) continue;
+        if (atual.nivel == n - 1) continue;
+
+        int proxima = atual.nivel + 1;
+
+        // Filho 1: leva a caixa 'proxima'
+        No com = atual;
+        com.nivel = proxima;
+        com.peso += caixas[proxima].peso;
+        com.lucro += caixas[proxima].valor;
+        com.escolhidas[proxima] = true;
+        if (com.peso <= capacidade) { // poda de viabilidade
+            if (com.lucro > melhor_lucro) {
+                melhor_lucro = com.lucro;
+                melhores_escolhidas = com.escolhidas;
+            }
+            com.limite = calcular_limite(com, caixas, capacidade);
+            if (com.limite > melhor_lucro) fila.push(com);
+        }
+
+        // Filho 2: deixa a caixa 'proxima' no galpao
+        No sem = atual;
+        sem.nivel = proxima;
+        sem.limite = calcular_limite(sem, caixas, capacidade);
+        if (sem.limite > melhor_lucro) fila.push(sem);
+    }
+
+    auto fim = chrono::steady_clock::now();
+    double tempo_ms = chrono::duration<double, milli>(fim - inicio).count();
+
+    // Monta x na ordem original da entrada
+    vector<int> x(n, 0);
+    int peso_usado = 0;
+    for (int i = 0; i < n; i++)
+        if (melhores_escolhidas[i]) {
+            x[caixas[i].indice] = 1;
+            peso_usado += caixas[i].peso;
+        }
+
+    cout << "Branch-and-Bound\n";
+    cout << "Faturamento maximo: " << melhor_lucro << "\n";
+    cout << "Peso utilizado: " << peso_usado << " / " << capacidade << "\n";
+    cout << "x = (";
+    for (int i = 0; i < n; i++) cout << x[i] << (i + 1 < n ? ", " : "");
+    cout << ")\n";
+    cout << "Nos explorados: " << nos_explorados << "\n";
+    cout << "Tempo: " << tempo_ms << " ms\n";
     return 0;
 }
