@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 
-#include "Entrada.cpp"
+#include "Entrada.hpp"
 
 using namespace std;
 
@@ -12,9 +12,9 @@ struct Item
     int value;
 };
 
-void backtracking(int level, int profit, int weight,
+void backtracking(int level, long long profit, long long weight,
                   int max_weight, Item items_array[],
-                  int n, int &maxProfit,
+                  int n, long long &maxProfit,
                   vector<int> &current_solution,
                   vector<int> &best_solution,
                   long long &nos_explorados)
@@ -55,11 +55,11 @@ void backtracking(int level, int profit, int weight,
                  nos_explorados);
 }
 
-int knapsack_backtracking(int max_weight, Item items_array[],
-                          int n, vector<int> &best_solution,
-                          long long &nos_explorados)
+long long knapsack_backtracking(int max_weight, Item items_array[],
+                                int n, vector<int> &best_solution,
+                                long long &nos_explorados)
 {
-    int maxProfit = 0;
+    long long maxProfit = 0;
     nos_explorados = 0;
 
     vector<int> current_solution(n, 0); // Inicia solucao vazia
@@ -74,9 +74,9 @@ int knapsack_backtracking(int max_weight, Item items_array[],
 
 // Resolve e imprime no formato de comparacao. Retorna o faturamento maximo
 // e preenche x com a solucao (na ordem da entrada).
-int resolver_backtracking(int n, int max_weight,
-                          const vector<int> &pesos, const vector<int> &valores,
-                          vector<int> &x)
+long long resolver_backtracking(int n, int max_weight,
+                                const vector<int> &pesos, const vector<int> &valores,
+                                vector<int> &x)
 {
     vector<Item> items(n);
     for (int i = 0; i < n; i++)
@@ -90,13 +90,13 @@ int resolver_backtracking(int n, int max_weight,
 
     auto inicio = chrono::steady_clock::now();
 
-    int melhor_lucro = knapsack_backtracking(max_weight, items.data(),
-                                             n, best_solution, nos_explorados);
+    long long melhor_lucro = knapsack_backtracking(max_weight, items.data(),
+                                                   n, best_solution, nos_explorados);
 
     auto fim = chrono::steady_clock::now();
     double tempo_ms = chrono::duration<double, milli>(fim - inicio).count();
 
-    int peso_usado = 0;
+    long long peso_usado = 0;
     for (int i = 0; i < n; i++)
         if (best_solution[i])
             peso_usado += items[i].weight;
