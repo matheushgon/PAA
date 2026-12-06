@@ -4,6 +4,8 @@
 #include <queue>
 #include <vector>
 
+#include "Entrada.cpp"
+
 using namespace std;
 
 struct Caixa
@@ -149,14 +151,13 @@ int resolver_branch_and_bound(int n, int capacidade,
 int main()
 {
     int n, capacidade;
-    if (!(cin >> n >> capacidade))
+    vector<int> pesos, valores;
+    string erro;
+    if (!ler_entrada(cin, n, capacidade, pesos, valores, erro))
     {
-        cerr << "Entrada invalida\n";
+        cerr << "Entrada invalida: " << erro << "\n";
         return 1;
     }
-    vector<int> pesos(n), valores(n);
-    for (int i = 0; i < n; i++)
-        cin >> pesos[i] >> valores[i];
 
     vector<int> x;
     resolver_branch_and_bound(n, capacidade, pesos, valores, x);
