@@ -1,4 +1,6 @@
-#include <bits/stdc++.h>
+#include <chrono>
+#include <iostream>
+#include <vector>
 
 using namespace std;
 
@@ -8,17 +10,12 @@ struct Item
     int value;
 };
 
-// Contador de nos visitados (apenas para a saida/comparacao, nao altera a logica)
-long long nos_explorados = 0;
-
 void backtracking(int level, int profit, int weight,
                   int max_weight, Item items_array[],
                   int n, int &maxProfit,
                   vector<int> &current_solution,
                   vector<int> &best_solution)
 {
-    nos_explorados++;
-
     // Caso base
     if (level == n)
     {
@@ -31,7 +28,7 @@ void backtracking(int level, int profit, int weight,
         return;
     }
 
-    // Incluir o item e pode o q ja sabe
+    // Incluir o item (poda de viabilidade: so entra se couber)
     if (weight + items_array[level].weight <= max_weight)
     {
         current_solution[level] = 1;
@@ -78,7 +75,6 @@ int resolver_backtracking(int n, int max_weight,
         items[i].value = valores[i];
     }
 
-    nos_explorados = 0;
     vector<int> best_solution;
 
     auto inicio = chrono::steady_clock::now();
@@ -101,7 +97,6 @@ int resolver_backtracking(int n, int max_weight,
     for (int i = 0; i < n; i++)
         cout << best_solution[i] << (i + 1 < n ? ", " : "");
     cout << ")\n";
-    cout << "Nos explorados: " << nos_explorados << "\n";
     cout << "Tempo: " << tempo_ms << " ms\n";
 
     x = best_solution;
