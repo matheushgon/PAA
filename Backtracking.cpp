@@ -14,8 +14,10 @@ void backtracking(int level, int profit, int weight,
                   int max_weight, Item items_array[],
                   int n, int &maxProfit,
                   vector<int> &current_solution,
-                  vector<int> &best_solution)
+                  vector<int> &best_solution,
+                  int &nos)
 {
+    nos++;
     // Caso base
     if (level == n)
     {
@@ -37,7 +39,7 @@ void backtracking(int level, int profit, int weight,
                      profit + items_array[level].value,
                      weight + items_array[level].weight,
                      max_weight, items_array, n,
-                     maxProfit, current_solution, best_solution);
+                     maxProfit, current_solution, best_solution, nos);
     }
 
     // Nao incluir o item
@@ -45,11 +47,11 @@ void backtracking(int level, int profit, int weight,
 
     backtracking(level + 1, profit, weight,
                  max_weight, items_array, n,
-                 maxProfit, current_solution, best_solution);
+                 maxProfit, current_solution, best_solution, nos);
 }
 
 int knapsack_backtracking(int max_weight, Item items_array[],
-                          int n, vector<int> &best_solution)
+                          int n, vector<int> &best_solution, int nos)
 {
     int maxProfit = 0;
 
@@ -57,7 +59,7 @@ int knapsack_backtracking(int max_weight, Item items_array[],
     best_solution.assign(n, 0);
 
     backtracking(0, 0, 0, max_weight, items_array, n,
-                 maxProfit, current_solution, best_solution);
+                 maxProfit, current_solution, best_solution, nos);
 
     return maxProfit;
 }
@@ -79,8 +81,9 @@ int resolver_backtracking(int n, int max_weight,
 
     auto inicio = chrono::steady_clock::now();
 
+    int nos = 0;
     int melhor_lucro = knapsack_backtracking(max_weight, items.data(),
-                                             n, best_solution);
+                                             n, best_solution, nos);
 
     auto fim = chrono::steady_clock::now();
     double tempo_ms = chrono::duration<double, milli>(fim - inicio).count();
