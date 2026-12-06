@@ -1,7 +1,7 @@
 #define SEM_MAIN // desliga o main
 #include "Backtracking.cpp"
 #include "BranchAndBound.cpp"
-#include "Entrada.hpp"
+#include "Entrada.cpp"
 
 int main()
 {
