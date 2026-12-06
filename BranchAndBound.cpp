@@ -4,7 +4,7 @@
 #include <queue>
 #include <vector>
 
-#include "Entrada.cpp"
+#include "Entrada.hpp"
 
 using namespace std;
 
@@ -18,9 +18,9 @@ struct Caixa
 struct No
 {
     int nivel;               // ultima caixa ja decidida (indice no vetor ordenado)
-    int lucro;               // valor acumulado
-    int peso;                // peso acumulado
-    int limite;              // limite superior do valor alcancavel a partir deste no
+    long long lucro;         // valor acumulado
+    long long peso;          // peso acumulado
+    long long limite;        // limite superior do valor alcancavel a partir deste no
     vector<bool> escolhidas; // decisoes tomadas ate aqui (ordem ordenada)
 };
 
@@ -31,12 +31,12 @@ struct PorLimite
 
 // Limite superior: completa gulosamente e preenche o resto com fracao da proxima caixa.
 // A divisao inteira arredonda para baixo, o que continua valido porque o otimo e inteiro.
-int calcular_limite(const No &no, const vector<Caixa> &caixas, int capacidade)
+long long calcular_limite(const No &no, const vector<Caixa> &caixas, int capacidade)
 {
     if (no.peso > capacidade)
         return 0;
-    int limite = no.lucro;
-    int peso_total = no.peso;
+    long long limite = no.lucro;
+    long long peso_total = no.peso;
     int j = no.nivel + 1;
     int n = caixas.size();
     while (j < n && peso_total + caixas[j].peso <= capacidade)
@@ -45,6 +45,7 @@ int calcular_limite(const No &no, const vector<Caixa> &caixas, int capacidade)
         limite += caixas[j].valor;
         j++;
     }
+    // peso_total e long long, entao o produto abaixo e calculado em long long (sem overflow)
     if (j < n)
         limite += (capacidade - peso_total) * caixas[j].valor / caixas[j].peso;
     return limite;
@@ -52,9 +53,9 @@ int calcular_limite(const No &no, const vector<Caixa> &caixas, int capacidade)
 
 // Resolve e imprime no formato de comparacao. Retorna o faturamento maximo
 // e preenche x_saida com a solucao (na ordem da entrada).
-int resolver_branch_and_bound(int n, int capacidade,
-                              const vector<int> &pesos, const vector<int> &valores,
-                              vector<int> &x_saida)
+long long resolver_branch_and_bound(int n, int capacidade,
+                                    const vector<int> &pesos, const vector<int> &valores,
+                                    vector<int> &x_saida)
 {
     vector<Caixa> caixas(n);
     for (int i = 0; i < n; i++)
@@ -67,10 +68,11 @@ int resolver_branch_and_bound(int n, int capacidade,
     auto inicio = chrono::steady_clock::now();
 
     // Ordena por razao valor/peso decrescente (multiplicacao cruzada evita divisao).
+    // 1LL forca o produto em long long: valor * peso pode passar de 2^31.
     sort(caixas.begin(), caixas.end(), [](const Caixa &a, const Caixa &b)
-         { return a.valor * b.peso > b.valor * a.peso; });
+         { return 1LL * a.valor * b.peso > 1LL * b.valor * a.peso; });
 
-    int melhor_lucro = 0;
+    long long melhor_lucro = 0;
     vector<bool> melhores_escolhidas(n, false);
     int nos_explorados = 0;
 
@@ -124,7 +126,7 @@ int resolver_branch_and_bound(int n, int capacidade,
 
     // Monta x na ordem original da entrada
     vector<int> x(n, 0);
-    int peso_usado = 0;
+    long long peso_usado = 0;
     for (int i = 0; i < n; i++)
         if (melhores_escolhidas[i])
         {
