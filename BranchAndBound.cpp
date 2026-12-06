@@ -4,7 +4,7 @@
 #include <queue>
 #include <vector>
 
-#include "Entrada.hpp"
+#include "Entrada.cpp"
 
 using namespace std;
 
