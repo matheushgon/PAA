@@ -1,0 +1,27 @@
+#define SEM_MAIN // desliga o main
+#include "Backtracking.cpp"
+#include "BranchAndBound.cpp"
+
+int main()
+{
+    int n, capacidade;
+    if (!(cin >> n >> capacidade))
+    {
+        cerr << "Entrada invalida\n";
+        return 1;
+    }
+    vector<int> pesos(n), valores(n);
+    for (int i = 0; i < n; i++)
+        cin >> pesos[i] >> valores[i];
+
+    vector<int> x_bt, x_bb;
+
+    int lucro_bt = resolver_backtracking(n, capacidade, pesos, valores, x_bt);
+    cout << "\n";
+    int lucro_bb = resolver_branch_and_bound(n, capacidade, pesos, valores, x_bb);
+
+    cout << "\n=== Comparacao ===\n";
+    cout << "Mesmo faturamento maximo: " << (lucro_bt == lucro_bb ? "SIM" : "NAO") << "\n";
+    cout << "Mesmo vetor x: " << (x_bt == x_bb ? "SIM" : "NAO (pode haver mais de uma solucao otima)") << "\n";
+    return 0;
+}
