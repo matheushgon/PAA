@@ -16,9 +16,9 @@ int main()
 
     vector<int> x_bt, x_bb;
 
-    int lucro_bt = resolver_backtracking(n, capacidade, pesos, valores, x_bt);
+    long long lucro_bt = resolver_backtracking(n, capacidade, pesos, valores, x_bt);
     cout << "\n";
-    int lucro_bb = resolver_branch_and_bound(n, capacidade, pesos, valores, x_bb);
+    long long lucro_bb = resolver_branch_and_bound(n, capacidade, pesos, valores, x_bb);
 
     cout << "\n=== Comparacao ===\n";
     cout << "Mesmo faturamento maximo: " << (lucro_bt == lucro_bb ? "SIM" : "NAO") << "\n";
