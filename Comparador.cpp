@@ -1,18 +1,18 @@
 #define SEM_MAIN // desliga o main
 #include "Backtracking.cpp"
 #include "BranchAndBound.cpp"
+#include "Entrada.hpp"
 
 int main()
 {
     int n, capacidade;
-    if (!(cin >> n >> capacidade))
+    vector<int> pesos, valores;
+    string erro;
+    if (!ler_entrada(cin, n, capacidade, pesos, valores, erro))
     {
-        cerr << "Entrada invalida\n";
+        cerr << "Entrada invalida: " << erro << "\n";
         return 1;
     }
-    vector<int> pesos(n), valores(n);
-    for (int i = 0; i < n; i++)
-        cin >> pesos[i] >> valores[i];
 
     vector<int> x_bt, x_bb;
 
